@@ -10,6 +10,55 @@ Status: macOS only, hobbyist tooling, works against Conductor 0.50.0 as of
 2026-05-03. Run at your own risk; if a Conductor update changes internals
 this may break.
 
+## Pair this with the `spawn-conductor` Claude Code skill
+
+This repo also ships a Claude Code skill in [`skills/spawn-conductor/`](skills/spawn-conductor)
+that you should install alongside the proxy. The two are designed to be
+used together:
+
+- **`spawn-conductor` (skill)** — lets Claude Code *create* a new
+  Conductor workspace from inside a chat. Claude writes a self-contained
+  plan, fires the `conductor://async` deep link, auto-submits via
+  osascript, and walks away. Conductor handles the rest in its own
+  worktree.
+- **`hohoho` (this CLI)** — lets Claude Code *drive* the workspaces that
+  already exist. `list` / `busy` / `send` / `watch` go through the same
+  JSON-RPC channel the GUI uses, so no keystroke automation, no focus
+  stealing, no GUI freeze.
+
+### Why use both
+
+- **One Claude Code session can fan out to many.** Tell Claude "kick off
+  three conductor sessions: one for the migration, one for the test
+  backfill, one for the docs pass." spawn-conductor opens all three;
+  you keep typing in your main session.
+- **Nudge a stuck agent without leaving your editor.** `hohoho send <ws>
+  "the spec changed — also handle empty arrays"` writes into the live
+  chat as if you typed it. Replies stream back into Conductor's GUI.
+- **Monitor without context-switching.** `hohoho busy` tells you which
+  workspaces are mid-turn; `hohoho watch <ws>` tails the transcript.
+  Great for "are we done yet?" without alt-tabbing.
+- **Self-terminating sessions.** The skill's plan template ends with a
+  success contract (`/review` → commit → PR → osascript notification +
+  `say`). Spawn it, forget it, hear it land.
+- **Survives full automation.** Both halves are designed for unattended
+  use: spawn-conductor's deep link is hands-free, hohoho doesn't touch
+  the keyboard at all. Drive everything from launchd, cron, another
+  agent, whatever.
+
+Install the skill with:
+
+```bash
+cp -R skills/spawn-conductor ~/.claude/skills/spawn-conductor
+chmod +x ~/.claude/skills/spawn-conductor/bin/conductor-async.sh
+```
+
+Then ask Claude things like *"kick off a conductor session that adds
+vitest coverage for the game-over flow"* or *"have conductor handle the
+dependency bump while I keep working."* See
+[`skills/spawn-conductor/README.md`](skills/spawn-conductor/README.md)
+for details.
+
 ## Why
 
 If you connect to Conductor's sidecar Unix socket directly to send a
@@ -134,7 +183,9 @@ hohoho/
 ├── cmd/
 │   ├── hohoho-proxy/main.go      # the proxy daemon
 │   └── hohoho/main.go            # harness CLI
-└── bin/                           # built binaries (gitignored)
+├── skills/
+│   └── spawn-conductor/           # Claude Code skill (install into ~/.claude/skills/)
+├── bin/                           # built binaries (gitignored)
 └── backups/                       # install-time backups (gitignored)
 ```
 
