@@ -1,4 +1,6 @@
-# hohoho
+# hohoho (Harness of a Harness of a Harness, o)
+
+Conductor mac app is a harness for coding agents, now you can harness it with this and manage it from a /remote-control claude code or open claw session!
 
 A proxy + CLI for [Conductor.app](https://conductor.build) that lets you
 **send messages into existing Conductor sessions from outside the GUI** —
